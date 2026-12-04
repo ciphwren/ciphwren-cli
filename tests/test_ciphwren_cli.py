@@ -6,7 +6,7 @@ There is deliberately no default server URL: set CIPHWREN_TEST_API_URL explicitl
 
 Start a test server, then run from the repository root with the project virtualenv:
 
-    podman run -d -p 127.0.0.1:3737:3735 ghcr.io/nikossvnk/ciphwren-server/test-server
+    podman run -d -p 127.0.0.1:3737:3735 ghcr.io/ciphwren/ciphwren-server/test-server
     CIPHWREN_TEST_API_URL=http://127.0.0.1:3737/ .venv/bin/python -m unittest -v tests.test_ciphwren_cli
 
 Without CIPHWREN_TEST_API_URL (or when the server is unreachable) the suite skips itself; set

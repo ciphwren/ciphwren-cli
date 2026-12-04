@@ -21,7 +21,7 @@ jobs:
     services:
       # A disposable server: the end-to-end tests create throwaway accounts on it
       server:
-        image: ghcr.io/nikossvnk/ciphwren-server/test-server:latest
+        image: ghcr.io/ciphwren/ciphwren-server/test-server:latest
         ports:
           - 127.0.0.1:3735:3735
     steps:
