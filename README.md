@@ -15,7 +15,7 @@ Etebase server, and their change journal.
 This will at some point become a fully fledge tool, though at the moment it's quite raw.
 
 The client has been rewritten on top of the Etebase API using the maintained
-[`etebase-py`](https://github.com/nikossvnk/etebase-py) fork (the `ciphwren-etebase` package, imported as
+[`etebase-py`](https://github.com/ciphwren/etebase-py) fork (the `ciphwren-etebase` package, imported as
 `etebase`), which replaces the old and unmaintained `etesync` Python package.
 
 Security properties:
@@ -53,7 +53,7 @@ python3 -m venv .venv
 ```
 
 `requirements.txt` takes `ciphwren-etebase` from the wheels of its
-[GitHub release](https://github.com/nikossvnk/etebase-py/releases), which exist for Linux (x86_64,
+[GitHub release](https://github.com/ciphwren/etebase-py/releases), which exist for Linux (x86_64,
 aarch64), macOS and Windows. On other platforms pip builds it from source, which needs a Rust toolchain
 ([rustup](https://rustup.rs/)) and the Perl modules of the vendored OpenSSL build (on Fedora:
 `dnf install perl-IPC-Cmd perl-ExtUtils-MakeMaker perl-Time-Piece`). Uninstall EteSync's `etebase` from
@@ -174,13 +174,13 @@ server URL, so it can never create accounts on a personal server — you must po
 *disposable* test server explicitly:
 
 ```
-podman run -d -p 127.0.0.1:3737:3735 ghcr.io/nikossvnk/ciphwren-server/test-server
+podman run -d -p 127.0.0.1:3737:3735 ghcr.io/ciphwren/ciphwren-server/test-server
 CIPHWREN_TEST_API_URL=http://127.0.0.1:3737/ .venv/bin/python -m unittest -v tests.test_ciphwren_cli
 ```
 
-(The ```test-server``` image, ```ghcr.io/nikossvnk/ciphwren-server/test-server```, is built from
+(The ```test-server``` image, ```ghcr.io/ciphwren/ciphwren-server/test-server```, is built from
 the ```docker/test-server/Dockerfile``` in
-[ciphwren-server](https://github.com/nikossvnk/ciphwren-server); it allows signups.) Without
+[ciphwren-server](https://github.com/ciphwren/ciphwren-server); it allows signups.) Without
 ```CIPHWREN_TEST_API_URL``` — or if the server is unreachable — the suite skips itself; set
 ```CIPHWREN_TEST_REQUIRE_SERVER=1``` (e.g. in CI) to make that a failure instead. Every test gets a
 temporary ```HOME```, so your real ```~/.ciphwren-cli``` is never touched.
