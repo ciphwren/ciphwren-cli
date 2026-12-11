@@ -16,6 +16,7 @@ import shutil
 import stat
 import tempfile
 import unittest
+from unittest import mock
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -95,6 +96,22 @@ class ValidationTest(unittest.TestCase):
         for bad in ["ftp://example.com/", "example.com", "https://"]:
             with self.subTest(bad=bad), self.assertRaisesRegex(RuntimeError, "Invalid server URL"):
                 cli.validate_server_url(bad)
+
+    def test_server_url_of_new_users(self):
+        # The given one, else CIPHWREN_SERVER_URL (ETESYNC_SERVER_URL before the rename), else the hosted service.
+        cases = [
+            ({}, None, "https://api.ciphwren.com/"),
+            ({"ETESYNC_SERVER_URL": "https://old.example.com/"}, None, "https://old.example.com/"),
+            ({"CIPHWREN_SERVER_URL": "https://env.example.com/", "ETESYNC_SERVER_URL": "https://old.example.com/"},
+             None, "https://env.example.com/"),
+            ({"CIPHWREN_SERVER_URL": "https://env.example.com/"}, "https://own.example.com/",
+             "https://own.example.com/"),
+        ]
+        base = {k: v for k, v in os.environ.items() if k not in ("CIPHWREN_SERVER_URL", "ETESYNC_SERVER_URL")}
+        for extra_env, given, expected in cases:
+            with self.subTest(env=extra_env, given=given), mock.patch.dict(os.environ, dict(base, **extra_env),
+                                                                           clear=True):
+                self.assertEqual(expected, cli.server_url_for(given))
 
 
 class LegacyStateTest(CliTestCase):
