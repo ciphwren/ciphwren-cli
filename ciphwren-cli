@@ -27,6 +27,11 @@ from etebase import Account, Client, CollectionAccessLevel, FetchOptions
 from etebase.etebase_python import Error as EtebaseError
 
 APP_NAME = "ciphwren-cli"
+# The hosted Ciphwren service: the server of new users unless --server-url or CIPHWREN_SERVER_URL
+# gives another one, and its website.
+DEFAULT_SERVER_URL = "https://api.ciphwren.com/"
+WEBSITE_URL = "https://www.ciphwren.com/"
+SIGNUP_URL = "https://app.ciphwren.com/signup"
 COL_TYPES = ["etebase.vcard", "etebase.vevent", "etebase.vtodo"]
 
 TYPE_HEADERS = {
@@ -159,6 +164,11 @@ def validate_server_url(url, allow_http=False):
         raise RuntimeError("Refusing unencrypted http:// for a non-local server, it would expose "
                            "your auth token. Use https:// or pass --allow-http.")
     return url
+
+
+def server_url_for(given):
+    """The server of a new user: the given one, else CIPHWREN_SERVER_URL, else the hosted service."""
+    return given or env("SERVER_URL") or DEFAULT_SERVER_URL
 
 
 def format_mtime(mtime):
@@ -510,11 +520,7 @@ def sync_items(account, cache, state):
 
 def cmd_user_add(args):
     key = user_key(args.username)
-    server_url = args.server_url or env("SERVER_URL")
-    if not server_url:
-        raise RuntimeError("Please give the URL of your server with --server-url or the "
-                           "CIPHWREN_SERVER_URL environment variable.")
-    server_url = validate_server_url(server_url, args.allow_http)
+    server_url = validate_server_url(server_url_for(args.server_url), args.allow_http)
     if UsersCache().get(key) is not None:
         raise RuntimeError("User already exists. Delete first if you'd like to override settings.")
 
@@ -665,9 +671,10 @@ def cmd_journal(account, args):
 def build_parser():
     parser = argparse.ArgumentParser(
         description="""A command line tool to access the change journal and contents of your \
-Ciphwren account, on any Etebase server.
+Ciphwren account, on the Ciphwren server or your own Etebase server.
 
-You will be prompted for your local passphrase as needed.""")
+You will be prompted for your local passphrase as needed.""",
+        epilog="No account yet? Sign up at {}. More about Ciphwren: {}".format(SIGNUP_URL, WEBSITE_URL))
     subparsers = parser.add_subparsers(help='available commands use "command -h" for help',
                                        dest='command')
     parser_sync = subparsers.add_parser('sync', help='Sync the local cache with the remote server')
@@ -690,8 +697,8 @@ You will be prompted for your local passphrase as needed.""")
     user_subparsers.add_parser('list', help='List all users')
     parser_user_add = user_subparsers.add_parser('add', help='Add a user')
     parser_user_add.add_argument("--server-url", metavar="URL",
-                                 help="Server to use (default: the CIPHWREN_SERVER_URL environment "
-                                      "variable; one of the two is required)")
+                                 help="Your own server (default: the CIPHWREN_SERVER_URL environment "
+                                      "variable, or else the Ciphwren server {})".format(DEFAULT_SERVER_URL))
     parser_user_add.add_argument("--allow-http", action="store_true",
                                  help="Allow an unencrypted http:// URL for a non-local server")
     parser_user_add.add_argument("username", help="The username of the account")

@@ -263,11 +263,6 @@ class EndToEndTestCase(unittest.TestCase):
                        self.home, expect=1)
         self.assertIn("unencrypted http://", output(proc))
 
-    def test_add_user_needs_a_server_url(self):
-        proc = run_cli(["user", "add", self.username], self.home, expect=1)
-        self.assertIn("--server-url or the CIPHWREN_SERVER_URL", output(proc))
-        self.assertFalse(os.path.exists(os.path.join(self.cache_dir, "users_cache")))
-
     def test_server_url_from_environment(self):
         # CIPHWREN_SERVER_URL, and ETESYNC_SERVER_URL as it was named before the rename.
         for var in SERVER_URL_VARS:

@@ -1,7 +1,7 @@
 # Ciphwren CLI
 
-A command line tool for accessing the collections (e.g. Calendars) of a Ciphwren account, on any
-Etebase server, and their change journal.
+A command line tool for accessing the collections (e.g. Calendars) of a Ciphwren account, on the
+[Ciphwren](https://www.ciphwren.com/) server or your own Etebase server, and their change journal.
 
 > [!NOTE]
 > **This is an independent fork** of [cli-client](https://github.com/etesync/cli-client), the
@@ -69,13 +69,18 @@ Help:
 ```ciphwren-cli -h```
 
 Add user. You'll be asked for your login password and to choose a local passphrase (at least 8
-characters). There is no default server: give your server's URL with ```--server-url``` or the
-```CIPHWREN_SERVER_URL``` environment variable:
+characters). Users are added on the Ciphwren server, ```https://api.ciphwren.com/```, unless you
+give your own server's URL with ```--server-url``` or the ```CIPHWREN_SERVER_URL``` environment
+variable:
 
 ```
+ciphwren-cli user add me@example.com
 ciphwren-cli user add --server-url https://etebase.example.com/ me@example.com
 CIPHWREN_SERVER_URL=https://etebase.example.com/ ciphwren-cli user add me@example.com
 ```
+
+No account yet? [Sign up](https://app.ciphwren.com/signup) for the hosted service, or see the
+[FAQ](https://www.ciphwren.com/faq) and how to [host your own server](https://www.ciphwren.com/self-host).
 
 Viewing your data:
 
@@ -145,7 +150,8 @@ This tool was called ```etesync-cli``` before. The first run of ```ciphwren-cli`
 ```~/.etesync-cli/``` to ```~/.ciphwren-cli/``` (unless that already exists), and the old
 ```ETESYNC_SERVER_URL``` environment variable is still read. The old default server, EteSync's
 hosted service, was removed: users you already added keep the server they were added with, and
-new ones need ```--server-url``` or ```CIPHWREN_SERVER_URL```.
+new ones are added on the Ciphwren server unless you give ```--server-url``` or
+```CIPHWREN_SERVER_URL```.
 
 Session caches written by older versions (the etesync-based one, and the first etebase-based
 one) are incompatible and are deleted on first use, together with their item cache and any
@@ -169,9 +175,9 @@ Offline tests of the local storage and the input/output hardening (no server nee
 ```
 
 The suite in ```tests/test_ciphwren_cli.py``` is end-to-end: it creates throwaway accounts on a
-real Etebase server and drives the CLI through a subprocess. There is deliberately no default
-server URL, so it can never create accounts on a personal server — you must point it at a
-*disposable* test server explicitly:
+real Etebase server and drives the CLI through a subprocess. It has no default server URL (and
+never uses the Ciphwren server), so it can never create accounts on a real server — you must point
+it at a *disposable* test server explicitly:
 
 ```
 podman run -d -p 127.0.0.1:3737:3735 ghcr.io/ciphwren/ciphwren-server/test-server
