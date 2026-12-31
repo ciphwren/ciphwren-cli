@@ -42,7 +42,7 @@ for the synced collections/items, one directory per user named by a hash of the 
 
 # Installation
 
-Python 3.10-3.14 is required.
+Python 3.11 or newer is required.
 
 There's currently no installation process, just get the ```ciphwren-cli``` script from this repo,
 create a virtualenv and install the dependencies:
